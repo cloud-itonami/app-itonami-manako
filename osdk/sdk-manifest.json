@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-manako-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiManako",
+  "ontologySha256": "037fda1924ac349b30fcc39719d5db9aa133d6cecb03a399661e526d151bc293",
+  "ontologyMetadataSha256": "bf5fc902a25053b29b29ba763d7aec4e58c00a40c361841c9a57288f33b1386f",
+  "sdkTreeSha256": "0b18871af3befb0ea4183f5761110681726bd604998d51e636575ed719e095e8",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "6d6cee3d0d15ed5468debb8f2d3015cefb193a23f1c28594b9ddbc1e2dfbea70"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "aae79dade8d446eb9e607bf5a12cb5bddb333716ba2c42c23681dd99be4b2bd3"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "876427a53845345cb3cf5e2453752bc8d2ede2d4feb0a54f11f3f14769d914d0"
+    },
+    {
+      "path": "sdk/ontology/actions/recordDetectionResult.ts",
+      "sha256": "b4cd2f1f8bcb72e9df7b3af7957052d946721022a12a53ac4bd8cbf93b5f1f59"
+    },
+    {
+      "path": "sdk/ontology/actions/registerDetectionModel.ts",
+      "sha256": "a6e379fec2d074f4ab6ead20218d39bab6d696b7628339e34dca3b007c0a2d29"
+    },
+    {
+      "path": "sdk/ontology/actions/startInferenceSession.ts",
+      "sha256": "c8729b56be4b473237107154e778ef4ba552ba0a3808f06e4e764af17eecf3c7"
+    },
+    {
+      "path": "sdk/ontology/actions/terminateDetectionWorker.ts",
+      "sha256": "ccf8b56fec96531083059d2e8a454a5629c2db7fddd0cebafb625c9c2686d27b"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyOperatorProcedure.ts",
+      "sha256": "60df3c92439ebe96dee865637a33cfd81009094030dcffe0f0c1a5dae6701a80"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "46bfe9d6eb86b40fc5a62036cff92bbf60e653b6290965d42c496d6055af2776"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "0bf8e9427b1a9e2b60fcd33ea0b400bfd66af51fad0538c1fc032a097cd4083a"
+    },
+    {
+      "path": "sdk/ontology/objects/CocoClass.ts",
+      "sha256": "9133e1d156d82cf82d935186735e369f92cfc7885dfdd91bf877a7ffb2b521ee"
+    },
+    {
+      "path": "sdk/ontology/objects/DetectionModel.ts",
+      "sha256": "440bb5de488c61f44e79a8f5f2dfac161a2e994d88a0ae90008d74d594761486"
+    },
+    {
+      "path": "sdk/ontology/objects/DetectionResult.ts",
+      "sha256": "c007f62cfbb4a9362d8897756c742346e8e25d58539403853d3a5a74b9ed6430"
+    },
+    {
+      "path": "sdk/ontology/objects/DetectionWorker.ts",
+      "sha256": "af5b3246426dc7e986e62b704e06bdced9a76f4841c0b87b4b04246d48bfa2e8"
+    },
+    {
+      "path": "sdk/ontology/objects/InferenceSession.ts",
+      "sha256": "52223c2009735b873d0d9b217dd52a897426d182b64e97db3a890ea9ed098b0c"
+    },
+    {
+      "path": "sdk/ontology/objects/OperatorProcedure.ts",
+      "sha256": "51811a7ba05408529672ad19e51404f8eb34f90dbf84c95120e4f13babba7d33"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
