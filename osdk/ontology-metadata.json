@@ -2,7 +2,7 @@
   "actionTypes": {
     "record-detection-result": {
       "apiName": "record-detection-result",
-      "description": "Record a single bounding-box detection with confidence score and normalized coordinates from a completed inference run.",
+      "description": "Record a single bounding-box detection output from an active session.",
       "displayName": "Record Detection Result",
       "operations": [
         {
@@ -11,39 +11,57 @@
         }
       ],
       "parameters": {
-        "boxXmax": {
+        "boundingBoxHeight": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "BoxXmax",
+          "displayName": "BoundingBoxHeight",
           "required": false,
           "typeClasses": []
         },
-        "boxXmin": {
+        "boundingBoxWidth": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "BoxXmin",
+          "displayName": "BoundingBoxWidth",
+          "required": false,
+          "typeClasses": []
+        },
+        "boundingBoxX": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BoundingBoxX",
           "required": true,
           "typeClasses": []
         },
-        "boxYmax": {
+        "boundingBoxY": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "BoxYmax",
+          "displayName": "BoundingBoxY",
           "required": false,
           "typeClasses": []
         },
-        "boxYmin": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BoxYmin",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cocoClassLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CocoClassLabel",
           "required": true,
           "typeClasses": []
         },
@@ -145,12 +163,21 @@
             }
           }
         },
-        "producedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ProducedAt",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -178,7 +205,7 @@
     },
     "register-detection-model": {
       "apiName": "register-detection-model",
-      "description": "Register a new YOLO26 ONNX model artifact into the ontology with metadata about size, quantization, and parameter count.",
+      "description": "Register a new YOLO26 ONNX model artifact for browser-local inference.",
       "displayName": "Register Detection Model",
       "operations": [
         {
@@ -187,6 +214,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cocoClassCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CocoClassCount",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,15 +321,6 @@
             }
           }
         },
-        "isQuantized": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsQuantized",
-          "required": false,
-          "typeClasses": []
-        },
         "modelFamily": {
           "dataType": {
             "type": "string"
@@ -294,22 +330,22 @@
           "required": true,
           "typeClasses": []
         },
-        "onnxFileSizeBytes": {
+        "onnxVersion": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OnnxFileSizeBytes",
+          "displayName": "OnnxVersion",
           "required": true,
           "typeClasses": []
         },
-        "parameterCount": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ParameterCount",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "registeredAt": {
@@ -318,6 +354,15 @@
           },
           "description": "",
           "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -345,7 +390,7 @@
     },
     "start-inference-session": {
       "apiName": "start-inference-session",
-      "description": "Create a new browser-side inference session, selecting between WebGPU and WASM execution providers based on availability.",
+      "description": "Begin a new browser-local inference session using a registered model.",
       "displayName": "Start Inference Session",
       "operations": [
         {
@@ -354,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -369,6 +423,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "endedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EndedAt",
           "required": true,
           "typeClasses": []
         },
@@ -408,13 +471,13 @@
             }
           }
         },
-        "executionProvider": {
+        "frameCount": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "ExecutionProvider",
-          "required": true,
+          "displayName": "FrameCount",
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -452,31 +515,31 @@
             }
           }
         },
-        "inputHeight": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "InputHeight",
-          "required": false,
-          "typeClasses": []
-        },
-        "inputWidth": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "InputWidth",
-          "required": true,
-          "typeClasses": []
-        },
-        "isWebGpuAvailable": {
+        "gpuBackendUsed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsWebGpuAvailable",
+          "displayName": "GpuBackendUsed",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "startedAt": {
@@ -485,7 +548,7 @@
           },
           "description": "",
           "displayName": "StartedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +575,7 @@
     },
     "terminate-detection-worker": {
       "apiName": "terminate-detection-worker",
-      "description": "Mark a detection worker as terminated and flush any pending messages.",
+      "description": "Terminate an active detection worker and release browser resources.",
       "displayName": "Terminate Detection Worker",
       "operations": [
         {
@@ -521,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -616,15 +688,42 @@
           },
           "description": "",
           "displayName": "IsTerminated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "spawnedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SpawnedAt",
           "required": true,
           "typeClasses": []
         },
-        "messageQueueDepth": {
+        "terminatedAt": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "MessageQueueDepth",
+          "displayName": "TerminatedAt",
           "required": true,
           "typeClasses": []
         },
@@ -646,12 +745,12 @@
           "required": true,
           "typeClasses": []
         },
-        "workerScriptPath": {
+        "workerState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "WorkerScriptPath",
+          "displayName": "WorkerState",
           "required": true,
           "typeClasses": []
         }
@@ -661,7 +760,7 @@
     },
     "verify-operator-procedure": {
       "apiName": "verify-operator-procedure",
-      "description": "Update the last-verified timestamp for an operator procedure after confirming its documented outputs match actual test and build results.",
+      "description": "Mark an operator procedure as verified after manual walkthrough.",
       "displayName": "Verify Operator Procedure",
       "operations": [
         {
@@ -670,21 +769,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "documentPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DocumentPath",
           "required": true,
           "typeClasses": []
         },
@@ -768,12 +867,21 @@
             }
           }
         },
-        "lastVerifiedAt": {
+        "isVerified": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastVerifiedAt",
+          "displayName": "IsVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -784,6 +892,15 @@
           "description": "",
           "displayName": "ProcedureTitle",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "stepCount": {
@@ -812,6 +929,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verifiedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "VerifiedAt",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-operator-procedure",
@@ -820,117 +946,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-manako under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CocoClass": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -939,20 +1057,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "supportingModel",
+          "apiName": "classifyingResult",
           "cardinality": "ONE",
-          "displayName": "supportingModel",
+          "displayName": "classifyingResult",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DetectionModel.model-supports-class.CocoClass",
-          "objectTypeApiName": "DetectionModel",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "identifiedClass",
-          "cardinality": "ONE",
-          "displayName": "identifiedClass",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DetectionResult.result-identifies-class.CocoClass",
+          "linkTypeRid": "ri.DetectionResult.result-belongs-to-class.CocoClass",
           "objectTypeApiName": "DetectionResult",
           "status": "ACTIVE"
         }
@@ -961,7 +1070,7 @@
         "aliases": [],
         "apiName": "CocoClass",
         "datasources": [],
-        "description": "One of the 80 COCO object classes that manako can detect.",
+        "description": "A COCO dataset class definition used for object detection categorization.",
         "displayName": "COCO Class",
         "icon": {
           "color": "#2D72D2",
@@ -971,6 +1080,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CocoClass.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "classId": {
             "dataType": {
               "type": "integer"
@@ -1055,12 +1176,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCrowdClass": {
+          "isPersonClass": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsCrowdClass",
-            "rid": "ri.CocoClass.isCrowdClass",
+            "displayName": "IsPersonClass",
+            "rid": "ri.CocoClass.isPersonClass",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CocoClass.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CocoClass.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1101,7 +1246,7 @@
     "DetectionModel": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1110,20 +1255,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "supportedClasses",
+          "apiName": "supportedSessions",
           "cardinality": "MANY",
-          "displayName": "supportedClasses",
-          "linkTypeRid": "ri.DetectionModel.model-supports-class.CocoClass",
-          "objectTypeApiName": "CocoClass",
+          "displayName": "supportedSessions",
+          "linkTypeRid": "ri.DetectionModel.model-supports-session.InferenceSession",
+          "objectTypeApiName": "InferenceSession",
           "status": "ACTIVE"
         },
         {
-          "apiName": "model",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "model",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InferenceSession.session-uses-model.DetectionModel",
-          "objectTypeApiName": "InferenceSession",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.manako-browser-detection-to-repository-anchor.DetectionModel",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.manako-browser-detection-to-canonical-parent.DetectionModel",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1131,7 +1285,7 @@
         "aliases": [],
         "apiName": "DetectionModel",
         "datasources": [],
-        "description": "A YOLO26 ONNX model artifact loaded into the browser for inference.",
+        "description": "A YOLO26 ONNX model artifact registered for browser-local inference.",
         "displayName": "Detection Model",
         "icon": {
           "color": "#2D72D2",
@@ -1141,6 +1295,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DetectionModel.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cocoClassCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CocoClassCount",
+            "rid": "ri.DetectionModel.cocoClassCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1201,18 +1379,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isQuantized": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsQuantized",
-            "rid": "ri.DetectionModel.isQuantized",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "modelFamily": {
             "dataType": {
               "type": "string"
@@ -1225,24 +1391,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "onnxFileSizeBytes": {
+          "onnxVersion": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "OnnxFileSizeBytes",
-            "rid": "ri.DetectionModel.onnxFileSizeBytes",
+            "displayName": "OnnxVersion",
+            "rid": "ri.DetectionModel.onnxVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parameterCount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ParameterCount",
-            "rid": "ri.DetectionModel.parameterCount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DetectionModel.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1255,6 +1421,18 @@
             },
             "displayName": "RegisteredAt",
             "rid": "ri.DetectionModel.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DetectionModel.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1295,7 +1473,7 @@
     "DetectionResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1304,18 +1482,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedResults",
-          "cardinality": "MANY",
-          "displayName": "producedResults",
-          "linkTypeRid": "ri.DetectionResult.result-from-session.InferenceSession",
+          "apiName": "producingSession",
+          "cardinality": "ONE",
+          "displayName": "producingSession",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.InferenceSession.session-produces-result.DetectionResult",
           "objectTypeApiName": "InferenceSession",
           "status": "ACTIVE"
         },
         {
-          "apiName": "identifiedResults",
+          "apiName": "classifiedResults",
           "cardinality": "MANY",
-          "displayName": "identifiedResults",
-          "linkTypeRid": "ri.DetectionResult.result-identifies-class.CocoClass",
+          "displayName": "classifiedResults",
+          "linkTypeRid": "ri.DetectionResult.result-belongs-to-class.CocoClass",
           "objectTypeApiName": "CocoClass",
           "status": "ACTIVE"
         }
@@ -1324,7 +1503,7 @@
         "aliases": [],
         "apiName": "DetectionResult",
         "datasources": [],
-        "description": "A single bounding-box detection produced by running a model on an image frame.",
+        "description": "A single bounding-box detection output from an inference session.",
         "displayName": "Detection Result",
         "icon": {
           "color": "#2D72D2",
@@ -1334,48 +1513,72 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "boxXmax": {
+          "boundingBoxHeight": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "BoxXmax",
-            "rid": "ri.DetectionResult.boxXmax",
+            "displayName": "BoundingBoxHeight",
+            "rid": "ri.DetectionResult.boundingBoxHeight",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "boxXmin": {
+          "boundingBoxWidth": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "BoxXmin",
-            "rid": "ri.DetectionResult.boxXmin",
+            "displayName": "BoundingBoxWidth",
+            "rid": "ri.DetectionResult.boundingBoxWidth",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "boxYmax": {
+          "boundingBoxX": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "BoxYmax",
-            "rid": "ri.DetectionResult.boxYmax",
+            "displayName": "BoundingBoxX",
+            "rid": "ri.DetectionResult.boundingBoxX",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "boxYmin": {
+          "boundingBoxY": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "BoxYmin",
-            "rid": "ri.DetectionResult.boxYmin",
+            "displayName": "BoundingBoxY",
+            "rid": "ri.DetectionResult.boundingBoxY",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DetectionResult.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cocoClassLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CocoClassLabel",
+            "rid": "ri.DetectionResult.cocoClassLabel",
             "status": {
               "type": "active"
             },
@@ -1454,12 +1657,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "producedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ProducedAt",
-            "rid": "ri.DetectionResult.producedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DetectionResult.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DetectionResult.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1500,7 +1715,7 @@
     "DetectionWorker": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1509,12 +1724,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostingWorker",
-          "cardinality": "ONE",
-          "displayName": "hostingWorker",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InferenceSession.session-hosted-by-worker.DetectionWorker",
+          "apiName": "executedSessions",
+          "cardinality": "MANY",
+          "displayName": "executedSessions",
+          "linkTypeRid": "ri.DetectionWorker.worker-executes-session.InferenceSession",
           "objectTypeApiName": "InferenceSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "coveringProcedure",
+          "cardinality": "ONE",
+          "displayName": "coveringProcedure",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OperatorProcedure.procedure-covers-worker.DetectionWorker",
+          "objectTypeApiName": "OperatorProcedure",
           "status": "ACTIVE"
         }
       ],
@@ -1522,7 +1745,7 @@
         "aliases": [],
         "apiName": "DetectionWorker",
         "datasources": [],
-        "description": "A Web Worker that hosts model loading and session.run execution off the main thread.",
+        "description": "A Web Worker instance managing model loading and inference execution.",
         "displayName": "Detection Worker",
         "icon": {
           "color": "#2D72D2",
@@ -1532,6 +1755,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DetectionWorker.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1604,12 +1839,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "messageQueueDepth": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "MessageQueueDepth",
-            "rid": "ri.DetectionWorker.messageQueueDepth",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DetectionWorker.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DetectionWorker.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "spawnedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SpawnedAt",
+            "rid": "ri.DetectionWorker.spawnedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "terminatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "TerminatedAt",
+            "rid": "ri.DetectionWorker.terminatedAt",
             "status": {
               "type": "active"
             },
@@ -1640,12 +1911,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "workerScriptPath": {
+          "workerState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WorkerScriptPath",
-            "rid": "ri.DetectionWorker.workerScriptPath",
+            "displayName": "WorkerState",
+            "rid": "ri.DetectionWorker.workerState",
             "status": {
               "type": "active"
             },
@@ -1662,7 +1933,7 @@
     "InferenceSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1671,28 +1942,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "activeSessions",
-          "cardinality": "MANY",
-          "displayName": "activeSessions",
-          "linkTypeRid": "ri.InferenceSession.session-uses-model.DetectionModel",
+          "apiName": "supportingModel",
+          "cardinality": "ONE",
+          "displayName": "supportingModel",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DetectionModel.model-supports-session.InferenceSession",
           "objectTypeApiName": "DetectionModel",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostedSessions",
+          "apiName": "producedResults",
           "cardinality": "MANY",
-          "displayName": "hostedSessions",
-          "linkTypeRid": "ri.InferenceSession.session-hosted-by-worker.DetectionWorker",
-          "objectTypeApiName": "DetectionWorker",
+          "displayName": "producedResults",
+          "linkTypeRid": "ri.InferenceSession.session-produces-result.DetectionResult",
+          "objectTypeApiName": "DetectionResult",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceSession",
+          "apiName": "executingWorker",
           "cardinality": "ONE",
-          "displayName": "sourceSession",
+          "displayName": "executingWorker",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DetectionResult.result-from-session.InferenceSession",
-          "objectTypeApiName": "DetectionResult",
+          "linkTypeRid": "ri.DetectionWorker.worker-executes-session.InferenceSession",
+          "objectTypeApiName": "DetectionWorker",
           "status": "ACTIVE"
         }
       ],
@@ -1700,7 +1972,7 @@
         "aliases": [],
         "apiName": "InferenceSession",
         "datasources": [],
-        "description": "A browser-side ONNX Runtime session that executes model inference.",
+        "description": "A single browser-local inference run using a registered detection model.",
         "displayName": "Inference Session",
         "icon": {
           "color": "#2D72D2",
@@ -1710,6 +1982,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InferenceSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1728,6 +2012,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.InferenceSession.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "endedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EndedAt",
+            "rid": "ri.InferenceSession.endedAt",
             "status": {
               "type": "active"
             },
@@ -1758,12 +2054,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionProvider": {
+          "frameCount": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ExecutionProvider",
-            "rid": "ri.InferenceSession.executionProvider",
+            "displayName": "FrameCount",
+            "rid": "ri.InferenceSession.frameCount",
             "status": {
               "type": "active"
             },
@@ -1782,36 +2078,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inputHeight": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "InputHeight",
-            "rid": "ri.InferenceSession.inputHeight",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "inputWidth": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "InputWidth",
-            "rid": "ri.InferenceSession.inputWidth",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isWebGpuAvailable": {
+          "gpuBackendUsed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsWebGpuAvailable",
-            "rid": "ri.InferenceSession.isWebGpuAvailable",
+            "displayName": "GpuBackendUsed",
+            "rid": "ri.InferenceSession.gpuBackendUsed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InferenceSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InferenceSession.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1864,19 +2160,28 @@
     "OperatorProcedure": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [],
+      "linkTypes": [
+        {
+          "apiName": "coveredWorkers",
+          "cardinality": "MANY",
+          "displayName": "coveredWorkers",
+          "linkTypeRid": "ri.OperatorProcedure.procedure-covers-worker.DetectionWorker",
+          "objectTypeApiName": "DetectionWorker",
+          "status": "ACTIVE"
+        }
+      ],
       "objectType": {
         "aliases": [],
         "apiName": "OperatorProcedure",
         "datasources": [],
-        "description": "A documented step-by-step procedure for running manako locally, including expected outputs.",
+        "description": "A documented step-by-step procedure for operating the manako detection appview.",
         "displayName": "Operator Procedure",
         "icon": {
           "color": "#2D72D2",
@@ -1886,24 +2191,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.OperatorProcedure.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OperatorProcedure.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "documentPath": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DocumentPath",
-            "rid": "ri.OperatorProcedure.documentPath",
+            "displayName": "CreatedAt",
+            "rid": "ri.OperatorProcedure.createdAt",
             "status": {
               "type": "active"
             },
@@ -1958,12 +2263,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerifiedAt": {
+          "isVerified": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.OperatorProcedure.lastVerifiedAt",
+            "displayName": "IsVerified",
+            "rid": "ri.OperatorProcedure.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OperatorProcedure.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1976,6 +2293,18 @@
             },
             "displayName": "ProcedureTitle",
             "rid": "ri.OperatorProcedure.procedureTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OperatorProcedure.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2017,6 +2346,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "VerifiedAt",
+            "rid": "ri.OperatorProcedure.verifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.OperatorProcedure",
@@ -2024,54 +2365,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "manakoBrowserDetectionGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "manakoBrowserDetectionGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.manako-browser-detection-to-repository-anchor.DetectionModel",
+          "objectTypeApiName": "DetectionModel",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "manakoBrowserDetectionDomainItems",
+          "cardinality": "MANY",
+          "displayName": "manakoBrowserDetectionDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.manako-browser-detection-to-canonical-parent.DetectionModel",
+          "objectTypeApiName": "DetectionModel",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiManako",
-    "description": "Ontology for the manako (眼) appview: browser-local YOLO26 object detection over COCO-80 classes with no server-side inference, no upload, and no telemetry.",
-    "displayName": "Manako — Browser-Local Object Detection",
+    "description": "Ontology for browser-local YOLO26 object detection covering model registration, inference sessions, detection results, worker lifecycle, and operator procedures.",
+    "displayName": "Manako Browser-Local Object Detection",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-manako-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

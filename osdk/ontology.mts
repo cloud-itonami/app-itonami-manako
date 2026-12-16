@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-manako under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,68 +128,23 @@ export const objDetectionModel = defineObject({
   apiName: "DetectionModel",
   displayName: "Detection Model",
   pluralDisplayName: "Detection Models",
-  description: "A YOLO26 ONNX model artifact loaded into the browser for inference.",
+  description: "A YOLO26 ONNX model artifact registered for browser-local inference.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     modelFamily: str(),
-    parameterCount: int(),
-    onnxFileSizeBytes: int(),
-    isQuantized: bool(),
+    onnxVersion: str(),
+    cocoClassCount: int(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCocoClass = defineObject({
-  apiName: "CocoClass",
-  displayName: "COCO Class",
-  pluralDisplayName: "COCO Classes",
-  description: "One of the 80 COCO object classes that manako can detect.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    classId: int(),
-    classLabel: str(),
-    isCrowdClass: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDetectionResult = defineObject({
-  apiName: "DetectionResult",
-  displayName: "Detection Result",
-  pluralDisplayName: "Detection Results",
-  description: "A single bounding-box detection produced by running a model on an image frame.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    confidenceScore: dbl(),
-    boxXmin: dbl(),
-    boxYmin: dbl(),
-    boxXmax: dbl(),
-    boxYmax: dbl(),
-    producedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,21 +154,51 @@ export const objInferenceSession = defineObject({
   apiName: "InferenceSession",
   displayName: "Inference Session",
   pluralDisplayName: "Inference Sessions",
-  description: "A browser-side ONNX Runtime session that executes model inference.",
+  description: "A single browser-local inference run using a registered detection model.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    executionProvider: str(),
-    isWebGpuAvailable: bool(),
-    inputWidth: int(),
-    inputHeight: int(),
     startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    endedAt: ts(),
+    gpuBackendUsed: bool(),
+    frameCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDetectionResult = defineObject({
+  apiName: "DetectionResult",
+  displayName: "Detection Result",
+  pluralDisplayName: "Detection Results",
+  description: "A single bounding-box detection output from an inference session.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cocoClassLabel: str(),
+    confidenceScore: dbl(),
+    boundingBoxX: dbl(),
+    boundingBoxY: dbl(),
+    boundingBoxWidth: dbl(),
+    boundingBoxHeight: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,19 +208,23 @@ export const objDetectionWorker = defineObject({
   apiName: "DetectionWorker",
   displayName: "Detection Worker",
   pluralDisplayName: "Detection Workers",
-  description: "A Web Worker that hosts model loading and session.run execution off the main thread.",
+  description: "A Web Worker instance managing model loading and inference execution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workerScriptPath: str(),
+    workerState: str(),
+    spawnedAt: ts(),
+    terminatedAt: ts(),
     isTerminated: bool(),
-    messageQueueDepth: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,38 +234,66 @@ export const objOperatorProcedure = defineObject({
   apiName: "OperatorProcedure",
   displayName: "Operator Procedure",
   pluralDisplayName: "Operator Procedures",
-  description: "A documented step-by-step procedure for running manako locally, including expected outputs.",
+  description: "A documented step-by-step procedure for operating the manako detection appview.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     procedureTitle: str(),
-    documentPath: str(),
     stepCount: int(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verifiedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkModelSupportsClass = defineLink({
-  apiName: "modelSupportsClass",
+export const objCocoClass = defineObject({
+  apiName: "CocoClass",
+  displayName: "COCO Class",
+  pluralDisplayName: "COCO Classes",
+  description: "A COCO dataset class definition used for object detection categorization.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    classId: int(),
+    classLabel: str(),
+    isPersonClass: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkModelSupportsSession = defineLink({
+  apiName: "modelSupportsSession",
   one: {
     object: objDetectionModel,
     metadata: {
-      apiName: "supportedClasses",
-      displayName: "supportedClasses",
-      pluralDisplayName: "supportedClasses",
+      apiName: "supportedSessions",
+      displayName: "supportedSessions",
+      pluralDisplayName: "supportedSessions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCocoClass,
+    object: objInferenceSession,
     metadata: {
       apiName: "supportingModel",
       displayName: "supportingModel",
@@ -243,56 +304,10 @@ export const linkModelSupportsClass = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSessionUsesModel = defineLink({
-  apiName: "sessionUsesModel",
+export const linkSessionProducesResult = defineLink({
+  apiName: "sessionProducesResult",
   one: {
     object: objInferenceSession,
-    metadata: {
-      apiName: "activeSessions",
-      displayName: "activeSessions",
-      pluralDisplayName: "activeSessions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDetectionModel,
-    metadata: {
-      apiName: "model",
-      displayName: "model",
-      pluralDisplayName: "model",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSessionHostedByWorker = defineLink({
-  apiName: "sessionHostedByWorker",
-  one: {
-    object: objInferenceSession,
-    metadata: {
-      apiName: "hostedSessions",
-      displayName: "hostedSessions",
-      pluralDisplayName: "hostedSessions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDetectionWorker,
-    metadata: {
-      apiName: "hostingWorker",
-      displayName: "hostingWorker",
-      pluralDisplayName: "hostingWorker",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkResultFromSession = defineLink({
-  apiName: "resultFromSession",
-  one: {
-    object: objDetectionResult,
     metadata: {
       apiName: "producedResults",
       displayName: "producedResults",
@@ -301,51 +316,143 @@ export const linkResultFromSession = defineLink({
     },
   },
   toMany: {
-    object: objInferenceSession,
+    object: objDetectionResult,
     metadata: {
-      apiName: "sourceSession",
-      displayName: "sourceSession",
-      pluralDisplayName: "sourceSession",
+      apiName: "producingSession",
+      displayName: "producingSession",
+      pluralDisplayName: "producingSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkResultIdentifiesClass = defineLink({
-  apiName: "resultIdentifiesClass",
+export const linkWorkerExecutesSession = defineLink({
+  apiName: "workerExecutesSession",
+  one: {
+    object: objDetectionWorker,
+    metadata: {
+      apiName: "executedSessions",
+      displayName: "executedSessions",
+      pluralDisplayName: "executedSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objInferenceSession,
+    metadata: {
+      apiName: "executingWorker",
+      displayName: "executingWorker",
+      pluralDisplayName: "executingWorker",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkResultBelongsToClass = defineLink({
+  apiName: "resultBelongsToClass",
   one: {
     object: objDetectionResult,
     metadata: {
-      apiName: "identifiedResults",
-      displayName: "identifiedResults",
-      pluralDisplayName: "identifiedResults",
+      apiName: "classifiedResults",
+      displayName: "classifiedResults",
+      pluralDisplayName: "classifiedResults",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCocoClass,
     metadata: {
-      apiName: "identifiedClass",
-      displayName: "identifiedClass",
-      pluralDisplayName: "identifiedClass",
+      apiName: "classifyingResult",
+      displayName: "classifyingResult",
+      pluralDisplayName: "classifyingResult",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkProcedureCoversWorker = defineLink({
+  apiName: "procedureCoversWorker",
+  one: {
+    object: objOperatorProcedure,
+    metadata: {
+      apiName: "coveredWorkers",
+      displayName: "coveredWorkers",
+      pluralDisplayName: "coveredWorkers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDetectionWorker,
+    metadata: {
+      apiName: "coveringProcedure",
+      displayName: "coveringProcedure",
+      pluralDisplayName: "coveringProcedure",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "manakoBrowserDetectionToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "manakoBrowserDetectionGovernedRecords",
+      displayName: "manakoBrowserDetectionGovernedRecords",
+      pluralDisplayName: "manakoBrowserDetectionGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDetectionModel,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "manakoBrowserDetectionToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "manakoBrowserDetectionDomainItems",
+      displayName: "manakoBrowserDetectionDomainItems",
+      pluralDisplayName: "manakoBrowserDetectionDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDetectionModel,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterDetectionModel = defineCreateObjectAction({
   objectType: objDetectionModel,
   apiName: "register-detection-model",
   displayName: "Register Detection Model",
-  description: "Register a new YOLO26 ONNX model artifact into the ontology with metadata about size, quantization, and parameter count.",
+  description: "Register a new YOLO26 ONNX model artifact for browser-local inference.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     modelFamily: reqStr(),
-    parameterCount: reqInt(),
-    onnxFileSizeBytes: reqInt(),
+    onnxVersion: reqStr(),
+    cocoClassCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,13 +465,13 @@ export const actionStartInferenceSession = defineCreateObjectAction({
   objectType: objInferenceSession,
   apiName: "start-inference-session",
   displayName: "Start Inference Session",
-  description: "Create a new browser-side inference session, selecting between WebGPU and WASM execution providers based on availability.",
+  description: "Begin a new browser-local inference session using a registered model.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    executionProvider: reqStr(),
-    isWebGpuAvailable: reqBool(),
-    inputWidth: reqInt(),
+    startedAt: reqTs(),
+    endedAt: reqTs(),
+    gpuBackendUsed: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,13 +484,13 @@ export const actionRecordDetectionResult = defineCreateObjectAction({
   objectType: objDetectionResult,
   apiName: "record-detection-result",
   displayName: "Record Detection Result",
-  description: "Record a single bounding-box detection with confidence score and normalized coordinates from a completed inference run.",
+  description: "Record a single bounding-box detection output from an active session.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    cocoClassLabel: reqStr(),
     confidenceScore: reqDbl(),
-    boxXmin: reqDbl(),
-    boxYmin: reqDbl(),
+    boundingBoxX: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +503,13 @@ export const actionTerminateDetectionWorker = defineCreateObjectAction({
   objectType: objDetectionWorker,
   apiName: "terminate-detection-worker",
   displayName: "Terminate Detection Worker",
-  description: "Mark a detection worker as terminated and flush any pending messages.",
+  description: "Terminate an active detection worker and release browser resources.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workerScriptPath: reqStr(),
-    isTerminated: reqBool(),
-    messageQueueDepth: reqInt(),
+    workerState: reqStr(),
+    spawnedAt: reqTs(),
+    terminatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,13 +522,13 @@ export const actionVerifyOperatorProcedure = defineCreateObjectAction({
   objectType: objOperatorProcedure,
   apiName: "verify-operator-procedure",
   displayName: "Verify Operator Procedure",
-  description: "Update the last-verified timestamp for an operator procedure after confirming its documented outputs match actual test and build results.",
+  description: "Mark an operator procedure as verified after manual walkthrough.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     procedureTitle: reqStr(),
-    documentPath: reqStr(),
     stepCount: reqInt(),
+    verifiedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

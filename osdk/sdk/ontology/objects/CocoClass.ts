@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DetectionModel } from './DetectionModel.js';
 import type { DetectionResult } from './DetectionResult.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,6 +17,7 @@ import type {
 
 export namespace CocoClass {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'classId'
     | 'classLabel'
     | 'createdAt'
@@ -25,16 +25,23 @@ export namespace CocoClass {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCrowdClass'
+    | 'isPersonClass'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly identifiedClass: $SingleLinkAccessor<DetectionResult>;
-    readonly supportingModel: $SingleLinkAccessor<DetectionModel>;
+    readonly classifyingResult: $SingleLinkAccessor<DetectionResult>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +87,21 @@ export namespace CocoClass {
     /**
      *   property status: active
      *
-     *   display name: 'IsCrowdClass'
+     *   display name: 'IsPersonClass'
      */
-    readonly isCrowdClass: $PropType['boolean'] | undefined;
+    readonly isPersonClass: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +144,7 @@ export interface CocoClass extends $ObjectTypeDefinition {
     strictProps: CocoClass.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CocoClass';
-    description: 'One of the 80 COCO object classes that manako can detect.';
+    description: 'A COCO dataset class definition used for object detection categorization.';
     displayName: 'COCO Class';
     icon: {
       type: 'blueprint';
@@ -134,19 +153,24 @@ export interface CocoClass extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      identifiedClass: $ObjectMetadata.Link<DetectionResult, false>;
-      supportingModel: $ObjectMetadata.Link<DetectionModel, false>;
+      classifyingResult: $ObjectMetadata.Link<DetectionResult, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,9 +216,21 @@ export interface CocoClass extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCrowdClass'
+       *   display name: 'IsPersonClass'
        */
-      isCrowdClass: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPersonClass: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
