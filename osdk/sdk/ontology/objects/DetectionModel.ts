@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CocoClass } from './CocoClass.js';
 import type { InferenceSession } from './InferenceSession.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +19,40 @@ import type {
 
 export namespace DetectionModel {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'cocoClassCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isQuantized'
     | 'modelFamily'
-    | 'onnxFileSizeBytes'
-    | 'parameterCount'
+    | 'onnxVersion'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly model: $SingleLinkAccessor<InferenceSession>;
-    readonly supportedClasses: CocoClass.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly supportedSessions: InferenceSession.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CocoClassCount'
+     */
+    readonly cocoClassCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +86,33 @@ export namespace DetectionModel {
     /**
      *   property status: active
      *
-     *   display name: 'IsQuantized'
-     */
-    readonly isQuantized: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ModelFamily'
      */
     readonly modelFamily: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OnnxFileSizeBytes'
+     *   display name: 'OnnxVersion'
      */
-    readonly onnxFileSizeBytes: $PropType['integer'] | undefined;
+    readonly onnxVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParameterCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly parameterCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +155,7 @@ export interface DetectionModel extends $ObjectTypeDefinition {
     strictProps: DetectionModel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DetectionModel';
-    description: 'A YOLO26 ONNX model artifact loaded into the browser for inference.';
+    description: 'A YOLO26 ONNX model artifact registered for browser-local inference.';
     displayName: 'Detection Model';
     icon: {
       type: 'blueprint';
@@ -148,19 +164,32 @@ export interface DetectionModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      model: $ObjectMetadata.Link<InferenceSession, false>;
-      supportedClasses: $ObjectMetadata.Link<CocoClass, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      supportedSessions: $ObjectMetadata.Link<InferenceSession, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CocoClassCount'
+       */
+      cocoClassCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +223,33 @@ export interface DetectionModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsQuantized'
-       */
-      isQuantized: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ModelFamily'
        */
       modelFamily: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OnnxFileSizeBytes'
+       *   display name: 'OnnxVersion'
        */
-      onnxFileSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      onnxVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParameterCount'
+       *   display name: 'OntologyVerificationState'
        */
-      parameterCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

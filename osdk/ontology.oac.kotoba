@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.manakoobjectdetection.ontology
+(ontology cloud.itonami.manakobrowserdetection.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-manako")
-  (:iri-base "https://itonami.cloud/ns/manako-object-detection#")
+  (:iri-base "https://itonami.cloud/ns/manako-browser-detection#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :manako-object-detection/DetectionModel
+  (class :manako-browser-detection/DetectionModel
     (:extends [:kotoba/Resource])
-    (:implements [:manako-object-detection/DomainGovernedArtifact])
-    (:primary-key :manako-object-detection/entityId)
-    (:required [:manako-object-detection/entityId :manako-object-detection/modelFamily :manako-object-detection/parameterCount :manako-object-detection/onnxFileSizeBytes :manako-object-detection/isQuantized :manako-object-detection/registeredAt])
-    (:invariant "All inference must execute within the browser process; no network calls carrying image pixels or model outputs are permitted.")
-    (:meaning "Invariant enforcing that no image data, model weights, or telemetry leaves the browser during inference."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :manako-browser-detection/entityId)
+    (:required [:manako-browser-detection/entityId :manako-browser-detection/modelFamily :manako-browser-detection/onnxVersion :manako-browser-detection/cocoClassCount :manako-browser-detection/registeredAt])
+    (:invariant "egressPermitted must be false for all DetectionModel instances per ADR-2608130100 green-cross policy; no network egress is allowed during in")
+    (:meaning "governance"))
 
-  (class :manako-object-detection/CocoClass
+  (class :manako-browser-detection/InferenceSession
     (:extends [:kotoba/Resource])
-    (:implements [:manako-object-detection/DomainGovernedArtifact])
-    (:primary-key :manako-object-detection/entityId)
-    (:required [:manako-object-detection/entityId :manako-object-detection/classId :manako-object-detection/classLabel :manako-object-detection/isCrowdClass])
-    (:invariant "Detection results must map to one of the 80 COCO classes; face recognition, person re-identification, and tracking are out of scope.")
-    (:meaning "Invariant restricting detection output to COCO-80 class labels only."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :manako-browser-detection/entityId)
+    (:required [:manako-browser-detection/entityId :manako-browser-detection/startedAt :manako-browser-detection/endedAt :manako-browser-detection/gpuBackendUsed :manako-browser-detection/frameCount])
+    (:invariant "executionMode VALIDATE_AND_EXECUTE requires validationDigest to match the model's registered SHA-256 digest.")
+    (:meaning "governance"))
 
-  (class :manako-object-detection/DetectionResult
+  (class :manako-browser-detection/DetectionResult
     (:extends [:kotoba/Resource])
-    (:implements [:manako-object-detection/DomainGovernedArtifact])
-    (:primary-key :manako-object-detection/entityId)
-    (:required [:manako-object-detection/entityId :manako-object-detection/confidenceScore :manako-object-detection/boxXmin :manako-object-detection/boxYmin :manako-object-detection/boxXmax :manako-object-detection/boxYmax :manako-object-detection/producedAt])
-    (:invariant "The yolo26-core module must contain no side effects, no DOM access, and no GPU calls; it is the sole unit-test target.")
-    (:meaning "Invariant ensuring the detection math (letterbox, IoU, NMS, decode) remains a pure function with no DOM or GPU dependency."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :manako-browser-detection/entityId)
+    (:required [:manako-browser-detection/entityId :manako-browser-detection/cocoClassLabel :manako-browser-detection/confidenceScore :manako-browser-detection/boundingBoxX :manako-browser-detection/boundingBoxY :manako-browser-detection/boundingBoxWidth :manako-browser-detection/boundingBoxHeight])
+    (:invariant "isPersonClass on CocoClass must never be true; manako detects COCO classes, not individuals (AGENTS.md G3).")
+    (:meaning "safety"))
 
-  (class :manako-object-detection/InferenceSession
+  (class :manako-browser-detection/DetectionWorker
     (:extends [:kotoba/Resource])
-    (:implements [:manako-object-detection/DomainGovernedArtifact])
-    (:primary-key :manako-object-detection/entityId)
-    (:required [:manako-object-detection/entityId :manako-object-detection/executionProvider :manako-object-detection/isWebGpuAvailable :manako-object-detection/inputWidth :manako-object-detection/inputHeight :manako-object-detection/startedAt])
-    (:invariant "All ONNX Runtime session operations must be dispatched to detect-worker.ts; the main thread only receives decoded results.")
-    (:meaning "Invariant enforcing that model loading and session.run execute in a Web Worker, not on the main thread."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :manako-browser-detection/entityId)
+    (:required [:manako-browser-detection/entityId :manako-browser-detection/workerState :manako-browser-detection/spawnedAt :manako-browser-detection/terminatedAt :manako-browser-detection/isTerminated])
+    (:invariant "DetectionWorker.isTerminated must be true before any InferenceSession linked to that worker can transition to ended state.")
+    (:meaning "lifecycle"))
 
-  (class :manako-object-detection/DetectionWorker
+  (class :manako-browser-detection/OperatorProcedure
     (:extends [:kotoba/Resource])
-    (:implements [:manako-object-detection/DomainGovernedArtifact])
-    (:primary-key :manako-object-detection/entityId)
-    (:required [:manako-object-detection/entityId :manako-object-detection/workerScriptPath :manako-object-detection/isTerminated :manako-object-detection/messageQueueDepth])
-    (:invariant "Manako handles only visual object detection; it must not import or depend on generation or language-model code from sibling repositories.")
-    (:meaning "Invariant preventing manako from absorbing responsibilities of gazo (image generation) or ameno (language models)."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :manako-browser-detection/entityId)
+    (:required [:manako-browser-detection/entityId :manako-browser-detection/procedureTitle :manako-browser-detection/stepCount :manako-browser-detection/verifiedAt :manako-browser-detection/isVerified])
+    (:invariant "OperatorProcedure.isVerified must be true before any DetectionWorker can be spawned in production environments.")
+    (:meaning "operational"))
 
-  (class :manako-object-detection/OperatorProcedure
+  (class :manako-browser-detection/CocoClass
     (:extends [:kotoba/Resource])
-    (:implements [:manako-object-detection/DomainGovernedArtifact])
-    (:primary-key :manako-object-detection/entityId)
-    (:required [:manako-object-detection/entityId :manako-object-detection/procedureTitle :manako-object-detection/documentPath :manako-object-detection/stepCount :manako-object-detection/lastVerifiedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :manako-browser-detection/entityId)
+    (:required [:manako-browser-detection/entityId :manako-browser-detection/classId :manako-browser-detection/classLabel :manako-browser-detection/isPersonClass])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A documented step-by-step procedure for running manako locally, including expected outputs."))
+    (:meaning "A COCO dataset class definition used for object detection categorization."))
 
-  (relation :manako-object-detection/modelSupportsClass
-    (:from :manako-object-detection/DetectionModel)
-    (:to :manako-object-detection/CocoClass)
-    (:foreign-key :manako-object-detection/entityId))
+  (relation :manako-browser-detection/modelSupportsSession
+    (:from :manako-browser-detection/DetectionModel)
+    (:to :manako-browser-detection/InferenceSession)
+    (:foreign-key :manako-browser-detection/entityId))
 
-  (relation :manako-object-detection/sessionUsesModel
-    (:from :manako-object-detection/InferenceSession)
-    (:to :manako-object-detection/DetectionModel)
-    (:foreign-key :manako-object-detection/entityId))
+  (relation :manako-browser-detection/sessionProducesResult
+    (:from :manako-browser-detection/InferenceSession)
+    (:to :manako-browser-detection/DetectionResult)
+    (:foreign-key :manako-browser-detection/entityId))
 
-  (relation :manako-object-detection/sessionHostedByWorker
-    (:from :manako-object-detection/InferenceSession)
-    (:to :manako-object-detection/DetectionWorker)
-    (:foreign-key :manako-object-detection/entityId))
+  (relation :manako-browser-detection/workerExecutesSession
+    (:from :manako-browser-detection/DetectionWorker)
+    (:to :manako-browser-detection/InferenceSession)
+    (:foreign-key :manako-browser-detection/entityId))
 
-  (relation :manako-object-detection/resultFromSession
-    (:from :manako-object-detection/DetectionResult)
-    (:to :manako-object-detection/InferenceSession)
-    (:foreign-key :manako-object-detection/entityId))
+  (relation :manako-browser-detection/resultBelongsToClass
+    (:from :manako-browser-detection/DetectionResult)
+    (:to :manako-browser-detection/CocoClass)
+    (:foreign-key :manako-browser-detection/entityId))
 
-  (relation :manako-object-detection/resultIdentifiesClass
-    (:from :manako-object-detection/DetectionResult)
-    (:to :manako-object-detection/CocoClass)
-    (:foreign-key :manako-object-detection/entityId))
+  (relation :manako-browser-detection/procedureCoversWorker
+    (:from :manako-browser-detection/OperatorProcedure)
+    (:to :manako-browser-detection/DetectionWorker)
+    (:foreign-key :manako-browser-detection/entityId))
 
-  (action :manako-object-detection/register-detection-model
-    (:target :manako-object-detection/DetectionModel)
+  (cross-relation :manako-browser-detection/manakoBrowserDetectionToRepositoryAnchor
+    (:from :manako-browser-detection/DetectionModel)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :manako-browser-detection/repositoryAnchorId))
+
+  (cross-relation :manako-browser-detection/manakoBrowserDetectionToCanonicalParent
+    (:from :manako-browser-detection/DetectionModel)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :manako-browser-detection/canonicalTargetId))
+
+  (action :manako-browser-detection/register-detection-model
+    (:target :manako-browser-detection/DetectionModel)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new YOLO26 ONNX model artifact into the ontology with metadata about size, quantization, and parameter count."))
+    (:meaning "Register a new YOLO26 ONNX model artifact for browser-local inference."))
 
-  (action :manako-object-detection/start-inference-session
-    (:target :manako-object-detection/InferenceSession)
+  (action :manako-browser-detection/start-inference-session
+    (:target :manako-browser-detection/InferenceSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new browser-side inference session, selecting between WebGPU and WASM execution providers based on availability."))
+    (:meaning "Begin a new browser-local inference session using a registered model."))
 
-  (action :manako-object-detection/record-detection-result
-    (:target :manako-object-detection/DetectionResult)
+  (action :manako-browser-detection/record-detection-result
+    (:target :manako-browser-detection/DetectionResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a single bounding-box detection with confidence score and normalized coordinates from a completed inference run."))
+    (:meaning "Record a single bounding-box detection output from an active session."))
 
-  (action :manako-object-detection/terminate-detection-worker
-    (:target :manako-object-detection/DetectionWorker)
+  (action :manako-browser-detection/terminate-detection-worker
+    (:target :manako-browser-detection/DetectionWorker)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a detection worker as terminated and flush any pending messages."))
+    (:meaning "Terminate an active detection worker and release browser resources."))
 
-  (action :manako-object-detection/verify-operator-procedure
-    (:target :manako-object-detection/OperatorProcedure)
+  (action :manako-browser-detection/verify-operator-procedure
+    (:target :manako-browser-detection/OperatorProcedure)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update the last-verified timestamp for an operator procedure after confirming its documented outputs match actual test and build results."))
+    (:meaning "Mark an operator procedure as verified after manual walkthrough."))
 
 )

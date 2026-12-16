@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace terminateDetectionWorker {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -44,14 +50,32 @@ export namespace terminateDetectionWorker {
     isTerminated: {
       displayName: 'IsTerminated';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    messageQueueDepth: {
-      displayName: 'MessageQueueDepth';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    spawnedAt: {
+      displayName: 'SpawnedAt';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    terminatedAt: {
+      displayName: 'TerminatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -65,8 +89,8 @@ export namespace terminateDetectionWorker {
       nullable: false;
       type: 'string';
     };
-    workerScriptPath: {
-      displayName: 'WorkerScriptPath';
+    workerState: {
+      displayName: 'WorkerState';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -74,9 +98,11 @@ export namespace terminateDetectionWorker {
   };
 
   /**
-   * Mark a detection worker as terminated and flush any pending messages.
+   * Terminate an active detection worker and release browser resources.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,21 +113,27 @@ export namespace terminateDetectionWorker {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isTerminated: ActionParam.PrimitiveType<'boolean'>;
+    readonly isTerminated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly messageQueueDepth: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly spawnedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly terminatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly workerScriptPath: ActionParam.PrimitiveType<'string'>;
+    readonly workerState: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a detection worker as terminated and flush any pending messages.
+     * Terminate an active detection worker and release browser resources.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: terminateDetectionWorker.Params,
@@ -116,27 +148,31 @@ export namespace terminateDetectionWorker {
 }
 
 /**
- * Mark a detection worker as terminated and flush any pending messages.
+ * Terminate an active detection worker and release browser resources.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isTerminated
- * @param {ActionParam.PrimitiveType<"integer">} messageQueueDepth
+ * @param {ActionParam.PrimitiveType<"boolean">} [isTerminated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} spawnedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} terminatedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} workerScriptPath
+ * @param {ActionParam.PrimitiveType<"string">} workerState
  */
 export interface terminateDetectionWorker extends ActionDefinition<terminateDetectionWorker.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'terminateDetectionWorker';
-    description: 'Mark a detection worker as terminated and flush any pending messages.';
+    description: 'Terminate an active detection worker and release browser resources.';
     displayName: 'Terminate Detection Worker';
     modifiedEntities: {
       DetectionWorker: {

@@ -15,7 +15,9 @@ export {
   DetectionModel,
   DetectionResult,
   DetectionWorker,
+  RepositoryAnchor,
   InferenceSession,
+  SekaiShushuDomain,
   OperatorProcedure,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

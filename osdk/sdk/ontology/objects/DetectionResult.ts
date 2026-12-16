@@ -18,50 +18,65 @@ import type {
 
 export namespace DetectionResult {
   export type PropertyKeys =
-    | 'boxXmax'
-    | 'boxXmin'
-    | 'boxYmax'
-    | 'boxYmin'
+    | 'boundingBoxHeight'
+    | 'boundingBoxWidth'
+    | 'boundingBoxX'
+    | 'boundingBoxY'
+    | 'canonicalTargetId'
+    | 'cocoClassLabel'
     | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'producedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly identifiedResults: CocoClass.ObjectSet;
-    readonly producedResults: InferenceSession.ObjectSet;
+    readonly classifiedResults: CocoClass.ObjectSet;
+    readonly producingSession: $SingleLinkAccessor<InferenceSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BoxXmax'
+     *   display name: 'BoundingBoxHeight'
      */
-    readonly boxXmax: $PropType['double'] | undefined;
+    readonly boundingBoxHeight: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BoxXmin'
+     *   display name: 'BoundingBoxWidth'
      */
-    readonly boxXmin: $PropType['double'] | undefined;
+    readonly boundingBoxWidth: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BoxYmax'
+     *   display name: 'BoundingBoxX'
      */
-    readonly boxYmax: $PropType['double'] | undefined;
+    readonly boundingBoxX: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BoxYmin'
+     *   display name: 'BoundingBoxY'
      */
-    readonly boxYmin: $PropType['double'] | undefined;
+    readonly boundingBoxY: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CocoClassLabel'
+     */
+    readonly cocoClassLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,9 +116,15 @@ export namespace DetectionResult {
     /**
      *   property status: active
      *
-     *   display name: 'ProducedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly producedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +167,7 @@ export interface DetectionResult extends $ObjectTypeDefinition {
     strictProps: DetectionResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DetectionResult';
-    description: 'A single bounding-box detection produced by running a model on an image frame.';
+    description: 'A single bounding-box detection output from an inference session.';
     displayName: 'Detection Result';
     icon: {
       type: 'blueprint';
@@ -155,14 +176,14 @@ export interface DetectionResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      identifiedResults: $ObjectMetadata.Link<CocoClass, true>;
-      producedResults: $ObjectMetadata.Link<InferenceSession, true>;
+      classifiedResults: $ObjectMetadata.Link<CocoClass, true>;
+      producingSession: $ObjectMetadata.Link<InferenceSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,27 +192,39 @@ export interface DetectionResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BoxXmax'
+       *   display name: 'BoundingBoxHeight'
        */
-      boxXmax: $PropertyDef<'double', 'nullable', 'single'>;
+      boundingBoxHeight: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BoxXmin'
+       *   display name: 'BoundingBoxWidth'
        */
-      boxXmin: $PropertyDef<'double', 'nullable', 'single'>;
+      boundingBoxWidth: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BoxYmax'
+       *   display name: 'BoundingBoxX'
        */
-      boxYmax: $PropertyDef<'double', 'nullable', 'single'>;
+      boundingBoxX: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BoxYmin'
+       *   display name: 'BoundingBoxY'
        */
-      boxYmin: $PropertyDef<'double', 'nullable', 'single'>;
+      boundingBoxY: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CocoClassLabel'
+       */
+      cocoClassLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +264,15 @@ export interface DetectionResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProducedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      producedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

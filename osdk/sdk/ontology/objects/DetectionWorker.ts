@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InferenceSession } from './InferenceSession.js';
+import type { OperatorProcedure } from './OperatorProcedure.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,22 +18,33 @@ import type {
 
 export namespace DetectionWorker {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isTerminated'
-    | 'messageQueueDepth'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'spawnedAt'
+    | 'terminatedAt'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workerScriptPath';
+    | 'workerState';
 
   export interface Links {
-    readonly hostingWorker: $SingleLinkAccessor<InferenceSession>;
+    readonly coveringProcedure: $SingleLinkAccessor<OperatorProcedure>;
+    readonly executedSessions: InferenceSession.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +84,27 @@ export namespace DetectionWorker {
     /**
      *   property status: active
      *
-     *   display name: 'MessageQueueDepth'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly messageQueueDepth: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpawnedAt'
+     */
+    readonly spawnedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TerminatedAt'
+     */
+    readonly terminatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -90,9 +120,9 @@ export namespace DetectionWorker {
     /**
      *   property status: active
      *
-     *   display name: 'WorkerScriptPath'
+     *   display name: 'WorkerState'
      */
-    readonly workerScriptPath: $PropType['string'] | undefined;
+    readonly workerState: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,7 +153,7 @@ export interface DetectionWorker extends $ObjectTypeDefinition {
     strictProps: DetectionWorker.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DetectionWorker';
-    description: 'A Web Worker that hosts model loading and session.run execution off the main thread.';
+    description: 'A Web Worker instance managing model loading and inference execution.';
     displayName: 'Detection Worker';
     icon: {
       type: 'blueprint';
@@ -132,18 +162,25 @@ export interface DetectionWorker extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostingWorker: $ObjectMetadata.Link<InferenceSession, false>;
+      coveringProcedure: $ObjectMetadata.Link<OperatorProcedure, false>;
+      executedSessions: $ObjectMetadata.Link<InferenceSession, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +220,27 @@ export interface DetectionWorker extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MessageQueueDepth'
+       *   display name: 'OntologyVerificationState'
        */
-      messageQueueDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpawnedAt'
+       */
+      spawnedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TerminatedAt'
+       */
+      terminatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,9 +256,9 @@ export interface DetectionWorker extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkerScriptPath'
+       *   display name: 'WorkerState'
        */
-      workerScriptPath: $PropertyDef<'string', 'nullable', 'single'>;
+      workerState: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DetectionWorker';
     status: 'ACTIVE';

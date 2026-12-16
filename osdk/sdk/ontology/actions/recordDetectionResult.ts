@@ -11,29 +11,41 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordDetectionResult {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    boxXmax: {
-      displayName: 'BoxXmax';
+    boundingBoxHeight: {
+      displayName: 'BoundingBoxHeight';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    boxXmin: {
-      displayName: 'BoxXmin';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    boxYmax: {
-      displayName: 'BoxYmax';
+    boundingBoxWidth: {
+      displayName: 'BoundingBoxWidth';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    boxYmin: {
-      displayName: 'BoxYmin';
+    boundingBoxX: {
+      displayName: 'BoundingBoxX';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    boundingBoxY: {
+      displayName: 'BoundingBoxY';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cocoClassLabel: {
+      displayName: 'CocoClassLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     confidenceScore: {
       displayName: 'ConfidenceScore';
@@ -71,11 +83,17 @@ export namespace recordDetectionResult {
       nullable: false;
       type: 'string';
     };
-    producedAt: {
-      displayName: 'ProducedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,16 +110,20 @@ export namespace recordDetectionResult {
   };
 
   /**
-   * Record a single bounding-box detection with confidence score and normalized coordinates from a completed inference run.
+   * Record a single bounding-box detection output from an active session.
    */
   export interface Params {
-    readonly boxXmax?: ActionParam.PrimitiveType<'double'> | null;
+    readonly boundingBoxHeight?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly boxXmin: ActionParam.PrimitiveType<'double'>;
+    readonly boundingBoxWidth?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly boxYmax?: ActionParam.PrimitiveType<'double'> | null;
+    readonly boundingBoxX: ActionParam.PrimitiveType<'double'>;
 
-    readonly boxYmin: ActionParam.PrimitiveType<'double'>;
+    readonly boundingBoxY?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cocoClassLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
 
@@ -115,7 +137,9 @@ export namespace recordDetectionResult {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly producedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace recordDetectionResult {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a single bounding-box detection with confidence score and normalized coordinates from a completed inference run.
+     * Record a single bounding-box detection output from an active session.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordDetectionResult.Params,
@@ -140,30 +164,33 @@ export namespace recordDetectionResult {
 }
 
 /**
- * Record a single bounding-box detection with confidence score and normalized coordinates from a completed inference run.
+ * Record a single bounding-box detection output from an active session.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [boxXmax]
- * @param {ActionParam.PrimitiveType<"double">} boxXmin
- * @param {ActionParam.PrimitiveType<"double">} [boxYmax]
- * @param {ActionParam.PrimitiveType<"double">} boxYmin
+ * @param {ActionParam.PrimitiveType<"double">} [boundingBoxHeight]
+ * @param {ActionParam.PrimitiveType<"double">} [boundingBoxWidth]
+ * @param {ActionParam.PrimitiveType<"double">} boundingBoxX
+ * @param {ActionParam.PrimitiveType<"double">} [boundingBoxY]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cocoClassLabel
  * @param {ActionParam.PrimitiveType<"double">} confidenceScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [producedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordDetectionResult extends ActionDefinition<recordDetectionResult.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordDetectionResult';
-    description: 'Record a single bounding-box detection with confidence score and normalized coordinates from a completed inference run.';
+    description: 'Record a single bounding-box detection output from an active session.';
     displayName: 'Record Detection Result';
     modifiedEntities: {
       DetectionResult: {

@@ -2,8 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DetectionModel } from './DetectionModel.js';
-import type { DetectionWorker } from './DetectionWorker.js';
 import type { DetectionResult } from './DetectionResult.js';
+import type { DetectionWorker } from './DetectionWorker.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +19,34 @@ import type {
 
 export namespace InferenceSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'endedAt'
     | 'entityId'
     | 'executionMode'
-    | 'executionProvider'
+    | 'frameCount'
     | 'governanceStatus'
-    | 'inputHeight'
-    | 'inputWidth'
-    | 'isWebGpuAvailable'
+    | 'gpuBackendUsed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly activeSessions: DetectionModel.ObjectSet;
-    readonly hostedSessions: DetectionWorker.ObjectSet;
-    readonly sourceSession: $SingleLinkAccessor<DetectionResult>;
+    readonly executingWorker: $SingleLinkAccessor<DetectionWorker>;
+    readonly producedResults: DetectionResult.ObjectSet;
+    readonly supportingModel: $SingleLinkAccessor<DetectionModel>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,6 +62,12 @@ export namespace InferenceSession {
     /**
      *   property status: active
      *
+     *   display name: 'EndedAt'
+     */
+    readonly endedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -66,9 +80,9 @@ export namespace InferenceSession {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionProvider'
+     *   display name: 'FrameCount'
      */
-    readonly executionProvider: $PropType['string'] | undefined;
+    readonly frameCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -78,21 +92,21 @@ export namespace InferenceSession {
     /**
      *   property status: active
      *
-     *   display name: 'InputHeight'
+     *   display name: 'GpuBackendUsed'
      */
-    readonly inputHeight: $PropType['integer'] | undefined;
+    readonly gpuBackendUsed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'InputWidth'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly inputWidth: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsWebGpuAvailable'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isWebGpuAvailable: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +155,7 @@ export interface InferenceSession extends $ObjectTypeDefinition {
     strictProps: InferenceSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InferenceSession';
-    description: 'A browser-side ONNX Runtime session that executes model inference.';
+    description: 'A single browser-local inference run using a registered detection model.';
     displayName: 'Inference Session';
     icon: {
       type: 'blueprint';
@@ -150,20 +164,26 @@ export interface InferenceSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      activeSessions: $ObjectMetadata.Link<DetectionModel, true>;
-      hostedSessions: $ObjectMetadata.Link<DetectionWorker, true>;
-      sourceSession: $ObjectMetadata.Link<DetectionResult, false>;
+      executingWorker: $ObjectMetadata.Link<DetectionWorker, false>;
+      producedResults: $ObjectMetadata.Link<DetectionResult, true>;
+      supportingModel: $ObjectMetadata.Link<DetectionModel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +199,12 @@ export interface InferenceSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EndedAt'
+       */
+      endedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -191,9 +217,9 @@ export interface InferenceSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionProvider'
+       *   display name: 'FrameCount'
        */
-      executionProvider: $PropertyDef<'string', 'nullable', 'single'>;
+      frameCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +229,21 @@ export interface InferenceSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InputHeight'
+       *   display name: 'GpuBackendUsed'
        */
-      inputHeight: $PropertyDef<'integer', 'nullable', 'single'>;
+      gpuBackendUsed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'InputWidth'
+       *   display name: 'OntologyVerificationState'
        */
-      inputWidth: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsWebGpuAvailable'
+       *   display name: 'RepositoryAnchorId'
        */
-      isWebGpuAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
